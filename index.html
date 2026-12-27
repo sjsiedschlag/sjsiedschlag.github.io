@@ -4,13 +4,38 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Your Name</title>
-  <style>
-    body { max-width: 650px; margin: 60px auto; padding: 0 20px;
-           font-family: system-ui, sans-serif; line-height: 1.6; color: #222; }
-    a { color: #0b5fff; }
-  </style>
+<style>
+  :root { color-scheme: light dark; }
+  body { max-width: 650px; margin: 60px auto; padding: 0 20px;
+         font-family: system-ui, sans-serif; line-height: 1.6;
+         background: light-dark(#ffffff, #16181d);
+         color: light-dark(#222222, #e6e6e6); }
+  a { color: light-dark(#0b5fff, #8ab4ff); }
+  #theme-toggle { position: fixed; top: 16px; right: 16px; padding: 6px 12px;
+                  font: inherit; font-size: 14px; cursor: pointer;
+                  background: transparent; color: inherit;
+                  border: 1px solid currentColor; border-radius: 8px; }
+</style>
+<script>
+  // Use the visitor's saved choice, if they made one
+  try {
+    const saved = localStorage.getItem("theme");
+    if (saved) document.documentElement.style.colorScheme = saved;
+  } catch (e) {}
+</script>
 </head>
 <body>
+  <button id="theme-toggle" type="button">Light / dark</button>
+<script>
+  document.getElementById("theme-toggle").addEventListener("click", () => {
+    const root = document.documentElement;
+    const current = root.style.colorScheme ||
+      (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    const next = current === "dark" ? "light" : "dark";
+    root.style.colorScheme = next;
+    try { localStorage.setItem("theme", next); } catch (e) {}
+  });
+</script>
   <h1>Your Name</h1>
   <p>One or two sentences about who you are and what you do.</p>
 
