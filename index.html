@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Your Name</title>
+  <title>SJ Siedschlag</title>
 <style>
   :root { color-scheme: light dark; }
   body { max-width: 650px; margin: 60px auto; padding: 0 20px;
@@ -11,10 +11,21 @@
          background: light-dark(#ffffff, #16181d);
          color: light-dark(#222222, #e6e6e6); }
   a { color: light-dark(#0b5fff, #8ab4ff); }
-  #theme-toggle { position: fixed; top: 16px; right: 16px; padding: 6px 12px;
+  #theme-toggle { position: absolute; top: 16px; right: 16px; padding: 6px 12px;
                   font: inherit; font-size: 14px; cursor: pointer;
                   background: transparent; color: inherit;
                   border: 1px solid currentColor; border-radius: 8px; }
+  nav { display: flex; gap: 24px; margin-bottom: 32px;
+        border-bottom: 1px solid light-dark(#dddddd, #3a3d45); }
+  nav a { padding: 8px 0; color: inherit; text-decoration: none;
+          border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  nav a:hover { border-bottom-color: currentColor; }
+  nav a[aria-current] { font-weight: 600;
+          border-bottom-color: light-dark(#0b5fff, #8ab4ff); }
+  .pub { margin: 0 0 24px; }
+  .pub p { margin: 0; }
+  .pub ul { margin: 6px 0 0; padding-left: 20px; }
+  .pub .title { font-weight: 600; }
 </style>
 <script>
   // Use the visitor's saved choice, if they made one
@@ -26,7 +37,93 @@
 </head>
 <body>
   <button id="theme-toggle" type="button">Light / dark</button>
+
+  <nav>
+    <a href="#home">Home</a>
+    <a href="#publications">Publications</a>
+  </nav>
+
+  <!-- HOME TAB -->
+  <main id="tab-home">
+    <h1>SJ Siedschlag</h1>
+    <p>I'm a PhD student in Electrical, Computer, and Energy Engineering at the University of Colorado Boulder, working in the Precision Laser Diagnostics Laboratory. Before that, I was a photonics engineer building custom laser sources for medical and environmental sensing.</p>
+
+    <h2>Education</h2>
+    <div class="pub">
+      <p class="title">PhD, Electrical, Computer, and Energy Engineering</p>
+      <p>University of Colorado Boulder, expected May 2031</p>
+      <p>Dean's Fellowship for Excellence</p>
+    </div>
+    <div class="pub">
+      <p class="title">BS, Physics</p>
+      <p>University of California, Santa Barbara, June 2022</p>
+      <p>College of Letters and Science Dean's Honors, five quarters</p>
+    </div>
+    <div class="pub">
+      <p class="title">Coursework in computing and game programming</p>
+      <p>Fullerton College, August 2016 to May 2017</p>
+    </div>
+
+    <h2>Experience</h2>
+    <div class="pub">
+      <p class="title">Photonics Engineer</p>
+      <p>Praevium Research, Inc., January 2023 to July 2026</p>
+      <ul>
+        <li>Worked with more than five academic collaborators to design, build, qualify, and implement custom laser sources for medical and environmental sensing.</li>
+        <li>Served as lead laser module engineer and technical point of contact for academic collaborators, including research visits to their labs.</li>
+        <li>Managed large-scale photonics imaging research projects.</li>
+      </ul>
+    </div>
+    <div class="pub">
+      <p class="title">Scientific Support Representative</p>
+      <p>Wyatt Technology, July 2022 to January 2023</p>
+      <ul>
+        <li>Diagnosed optical and electronic failures in laboratory light-scattering instruments.</li>
+        <li>Repaired and maintained precision optical and fluidic components.</li>
+        <li>Analyzed customer datasets to trace anomalies to hardware, environmental, or software causes.</li>
+      </ul>
+    </div>
+  </main>
+
+  <!-- PUBLICATIONS TAB -->
+  <main id="tab-publications">
+    <h1>Publications &amp; Patents</h1>
+
+    <h2>2027</h2>
+    <div class="pub">
+      <p class="title"><a href="https://spie.org/photonics-west/presentation/Engine-level-photonic-integration-for-chip-scale-swept-source-optical/14403-30">Engine-level photonic integration for chip-scale swept-source optical coherence tomography and in vivo biomedical imaging</a></p>
+      <p>Y. Shi, Z. Lu, Z. Yuan, Z. Gong, Y. Zhang, <strong>S. J. Siedschlag</strong>, C. Burgner, V. Jayaraman, and R. K. Wang</p>
+      <p>Invited paper accepted for presentation at <em>SPIE Photonics West</em>, San Francisco, CA, USA, 2027</p>
+    </div>
+    <div class="pub">
+      <p class="title"><a href="https://spie.org/photonics-west/presentation/Ruggedized-low-noise-MEMS-VCSEL-with-reduced-Brownian-motion-for/14438-26">Ruggedized low-noise MEMS-VCSEL with reduced Brownian motion for long-distance optical frequency domain reflectometry</a></p>
+      <p>C. Burgner, W. Y. Ho, B. Celis Garcia, A. Donaldson, G. Higgins, <strong>S. J. Siedschlag</strong>, C. Ruiz, C. Lindblad, and V. Jayaraman</p>
+      <p>Accepted for presentation at <em>SPIE Photonics West</em>, San Francisco, CA, USA, 2027</p>
+    </div>
+
+    <h2>2025</h2>
+    <div class="pub">
+      <p class="title"><a href="https://spie.org/photonics-west/presentation/Swept-source-optical-coherence-tomography-at-green-wavelengths-using-broadband/13305-71">Swept-source optical coherence tomography at green wavelengths using broadband frequency doubling of NIR MEMS-VCSELs</a></p>
+      <p>V. Jayaraman, C. Burgner, G. Higgins, <strong>S. J. Siedschlag</strong>, Y. Hwang, and J. Fujimoto</p>
+      <p>Presented at <em>SPIE Photonics West</em>, San Francisco, CA, USA, 2025</p>
+    </div>
+    <div class="pub">
+      <p class="title"><a href="https://spie.org/photonics-west/presentation/Low-velocity-noise-MEMS-VCSELs-for-fiber-optic-sensing-using/13380-17">Low velocity noise MEMS-VCSELs for fiber-optic sensing using a Michelson interferometer with 80 meter path delay</a></p>
+      <p>C. Burgner, V. Jayaraman, W. Y. Ho, and <strong>S. J. Siedschlag</strong></p>
+      <p>Submitted to <em>SPIE Photonics West</em>, San Francisco, CA, USA, 2025</p>
+    </div>
+
+    <h2>Patents</h2>
+    <div class="pub">
+      <p class="title"><a href="https://patentscope.wipo.int/search/en/detail.jsf?docId=WO2023158635">Widely Tunable Frequency Doubled Light Sources and Systems</a></p>
+      <p>V. Jayaraman, C. Burgner, and <strong>S. J. Siedschlag</strong> (added as inventor in 2024)</p>
+      <p>Patent no. WO2023/158635, pending. Filed February 14, 2023; published August 24, 2023</p>
+      <p>Assignee: Praevium Research, Inc.</p>
+    </div>
+  </main>
+
 <script>
+  // Light / dark button
   document.getElementById("theme-toggle").addEventListener("click", () => {
     const root = document.documentElement;
     const current = root.style.colorScheme ||
@@ -35,17 +132,20 @@
     root.style.colorScheme = next;
     try { localStorage.setItem("theme", next); } catch (e) {}
   });
+
+  // Tabs: show the one named in the address (#home or #publications)
+  function showTab() {
+    const name = location.hash === "#publications" ? "publications" : "home";
+    for (const tab of ["home", "publications"]) {
+      document.getElementById("tab-" + tab).hidden = tab !== name;
+      const link = document.querySelector('nav a[href="#' + tab + '"]');
+      if (tab === name) link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
+    }
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener("hashchange", showTab);
+  showTab();
 </script>
-  <h1>Your Name</h1>
-  <p>One or two sentences about who you are and what you do.</p>
-
-  <h2>Projects</h2>
-  <p><strong>Project name</strong>: what it is and what you did.</p>
-
-  <h2>Experience</h2>
-  <p><strong>Job title, Company</strong> (2023 to present)</p>
-
-  <h2>Contact</h2>
-  <p><a href="mailto:you@example.com">you@example.com</a></p>
 </body>
 </html>
