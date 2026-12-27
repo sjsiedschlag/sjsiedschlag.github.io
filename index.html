@@ -4,10 +4,22 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SJ Siedschlag</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400;0,600;0,700;1,400&amp;family=IBM+Plex+Mono:ital,wght@0,400;0,600;0,700;1,400&amp;family=IBM+Plex+Sans:ital,wght@0,400;0,600;0,700;1,400&amp;family=Source+Serif+4:ital,wght@0,400;0,600;0,700;1,400&amp;display=swap">
 <style>
+  /* FONT: to switch, change the number in var(--font-1) below
+     1 = current   2 = Figtree   3 = IBM Plex Sans
+     4 = Source Serif   5 = IBM Plex Mono */
+  :root {
+    --font-1: system-ui, sans-serif;
+    --font-2: "Figtree", system-ui, sans-serif;
+    --font-3: "IBM Plex Sans", system-ui, sans-serif;
+    --font-4: "Source Serif 4", Georgia, serif;
+    --font-5: "IBM Plex Mono", monospace;
+    --font: var(--font-1);
+  }
   :root { color-scheme: light dark; }
-  body { max-width: 650px; margin: 60px auto; padding: 0 20px;
-         font-family: system-ui, sans-serif; line-height: 1.6;
+  body { max-width: 900px; margin: 60px auto; padding: 0 20px;
+         font-family: var(--font); line-height: 1.6;
          background: light-dark(#ffffff, #16181d);
          color: light-dark(#222222, #e6e6e6); }
   a { color: light-dark(#0b5fff, #8ab4ff); }
