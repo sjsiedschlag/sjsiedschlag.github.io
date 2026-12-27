@@ -51,8 +51,8 @@
     --bg-mint: light-dark(#e7f7f4, #10292a);
     --bg-plain: light-dark(#ffffff, #16181d);
 
-    --accent: var(--purple);         /* links and tab line */
-    --background: var(--bg-purple);  /* page background */
+    --accent: var(--gold);         /* links and tab line */
+    --background: var(--bg-blue);  /* page background */
   }
   :root { color-scheme: light dark; }
   body { max-width: 900px; margin: 60px auto; padding: 0 20px;
@@ -75,6 +75,22 @@
   .pub p { margin: 0; }
   .pub ul { margin: 6px 0 0; padding-left: 20px; }
   .pub .title { font-weight: 600; }
+
+  /* STARS: sit behind the text, and are fainter in the middle so it stays readable */
+  #stars { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
+           --dim: rgba(0, 0, 0, 0.3);
+           -webkit-mask-image: linear-gradient(to right, #000 calc(50% - 500px), var(--dim) calc(50% - 440px), var(--dim) calc(50% + 440px), #000 calc(50% + 500px));
+           mask-image: linear-gradient(to right, #000 calc(50% - 500px), var(--dim) calc(50% - 440px), var(--dim) calc(50% + 440px), #000 calc(50% + 500px)); }
+  #stars i { position: absolute; background: light-dark(#dba520, #f7d774);
+             clip-path: polygon(50% 0, 59% 41%, 100% 50%, 59% 59%, 50% 100%, 41% 59%, 0 50%, 41% 41%);
+             animation: twinkle 4s ease-in-out infinite; }
+  @keyframes twinkle {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.15; transform: scale(0.6); }
+  }
+  @media (max-width: 600px) { #stars i:nth-child(n+26) { display: none; } }  /* fewer on phones */
+  @media (prefers-reduced-motion: reduce) { #stars i { animation: none; } }
+  @media print { #stars { display: none; } }
 </style>
 <script>
   // Use the visitor's saved choice, if they made one
@@ -85,6 +101,7 @@
 </script>
 </head>
 <body>
+  <div id="stars" aria-hidden="true"></div>
   <button id="theme-toggle" type="button">light / dark</button>
 
   <nav>
@@ -137,6 +154,19 @@
   </main>
 
 <script>
+  // Sparkly stars: change the number for more or fewer
+  const STAR_COUNT = 60;
+  for (let i = 0; i < STAR_COUNT; i++) {
+    const star = document.createElement("i");
+    const size = 6 + Math.random() ** 2 * 16;
+    star.style.width = star.style.height = size + "px";
+    star.style.left = Math.random() * 100 + "%";
+    star.style.top = Math.random() * 100 + "%";
+    star.style.animationDuration = 3 + Math.random() * 4 + "s";
+    star.style.animationDelay = -Math.random() * 7 + "s";
+    document.getElementById("stars").append(star);
+  }
+
   // Light / dark button
   document.getElementById("theme-toggle").addEventListener("click", () => {
     const root = document.documentElement;
