@@ -25,12 +25,13 @@
     --font-10: "Pixelify Sans", monospace;
     --font-11: "Orbitron", system-ui, sans-serif;
 
-    --heading: var(--font-1);  /* titles and tabs */
-    --font: var(--font-1);     /* everything else */
+    --heading: var(--font-11);  /* titles and tabs */
+    --font: var(--font-6);     /* everything else */
   }
   h1, h2, nav { font-family: var(--heading); }
-  /* COLOR: change the name in --accent below to
+  /* COLORS: change the names in --accent and --background below to
      purple, pink, sage, gold, blue, peach or mint
+     (--background can also be bg-plain for white / near-black)
      (first code = light mode, second = dark mode) */
   :root {
     --purple: light-dark(#7a4fc9, #c9b3ff);
@@ -41,12 +42,22 @@
     --peach: light-dark(#b04e2a, #ffc2a3);
     --mint: light-dark(#1f7672, #a3e0d8);
 
-    --accent: var(--purple);
+    --bg-purple: light-dark(#f3eeff, #241a36);
+    --bg-pink: light-dark(#ffeef5, #331826);
+    --bg-sage: light-dark(#eef5ec, #18261b);
+    --bg-gold: light-dark(#fdf6e0, #2b220e);
+    --bg-blue: light-dark(#eaf3ff, #14233a);
+    --bg-peach: light-dark(#fff0e8, #331e14);
+    --bg-mint: light-dark(#e7f7f4, #10292a);
+    --bg-plain: light-dark(#ffffff, #16181d);
+
+    --accent: var(--purple);         /* links and tab line */
+    --background: var(--bg-purple);  /* page background */
   }
   :root { color-scheme: light dark; }
   body { max-width: 900px; margin: 60px auto; padding: 0 20px;
          font-family: var(--font); line-height: 1.6;
-         background: light-dark(#ffffff, #16181d);
+         background: var(--background);
          color: light-dark(#222222, #e6e6e6); }
   a { color: var(--accent); }
   #theme-toggle { position: absolute; top: 16px; right: 16px; padding: 6px 12px;
@@ -54,7 +65,7 @@
                   background: transparent; color: inherit;
                   border: 1px solid currentColor; border-radius: 8px; }
   nav { display: flex; gap: 24px; margin-bottom: 32px;
-        border-bottom: 1px solid light-dark(#dddddd, #3a3d45); }
+        border-bottom: 1px solid color-mix(in srgb, currentColor 20%, transparent); }
   nav a { padding: 8px 0; color: inherit; text-decoration: none;
           border-bottom: 2px solid transparent; margin-bottom: -1px; }
   nav a:hover { border-bottom-color: currentColor; }
@@ -77,8 +88,8 @@
   <button id="theme-toggle" type="button">Light / dark</button>
 
   <nav>
-    <a href="#home">Home</a>
-    <a href="#publications">Publications</a>
+    <a href="#home">home</a>
+    <a href="#publications">publications</a>
   </nav>
 
   <!-- HOME TAB -->
