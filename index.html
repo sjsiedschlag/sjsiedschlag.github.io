@@ -220,6 +220,10 @@
             <input id="bingo-name" maxlength="20" autocomplete="given-name" required>
             <button class="bingo-button" type="submit">get my card</button>
           </div>
+          <div id="bingo-lock" hidden>
+            <label for="bingo-password">Password</label>
+            <div class="bingo-form"><input id="bingo-password" type="password" autocomplete="off" autocapitalize="none"></div>
+          </div>
         </form>
         <div id="bingo-taken" hidden>
           <p id="bingo-taken-text"></p>
@@ -341,6 +345,8 @@ const PROMPTS = [
   // 2b. These people get cards from SPECIAL_PROMPTS instead (capital letters don't matter).
   //     This list also needs at least 24 (25 with no free space).
   const SPECIAL_NAMES = ["crog", "esjay"];
+  //     Their password, scrambled so it can't be read here. Use "" for no password.
+  const SPECIAL_PASSWORD = "887e58795179343d059061e03cf64f04d0ceefbf6848c880fd1bb762bb9a2e72";
   const SPECIAL_PROMPTS = [
     "emma somehow obtains a random man",
     "craig gets a vape",
@@ -421,6 +427,14 @@ const PROMPTS = [
 
   const isSpecial = name => SPECIAL_NAMES.some(n => n.trim().toLowerCase() === name.toLowerCase());
 
+  const needsPassword = name => !!SPECIAL_PASSWORD && isSpecial(name);
+  async function passwordOk(text) {
+    const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("nye-bingo:" + text.trim().toLowerCase()));
+    return [...new Uint8Array(bytes)].map(b => b.toString(16).padStart(2, "0")).join("") === SPECIAL_PASSWORD;
+  }
+  // Phones that joined as a special person before there was a password have to enter it once
+  if (me && needsPassword(me.name) && !me.unlocked) { me = null; remember(); }
+
   // Prompts people added on the bingo page. If the database doesn't allow it, play with the usual list.
   async function suggestions() {
     if (!DB) return [];
@@ -457,10 +471,23 @@ const PROMPTS = [
     event.preventDefault();
     const name = $("name").value.trim().replace(/\s+/g, " ");
     if (!name) return;
+    const locked = needsPassword(name);
+    if (locked && $("lock").hidden) {
+      $("lock").hidden = false;
+      $("password").focus();
+      return say("That name needs a password.");
+    }
     const button = $("join").querySelector("button");
     button.disabled = true;
     say("");
     try {
+      if (locked && !await passwordOk($("password").value)) {
+        say("That's not the password. Try again, or use a different name.");
+        $("password").select();
+        return;
+      }
+      $("password").value = "";
+      $("lock").hidden = true;
       const key = nameKey(name);
       const existing = DB ? await request(playerUrl(key), "GET") : null;
       if (existing) {
@@ -473,7 +500,7 @@ const PROMPTS = [
       if (!card) return;
       const marks = card.map(p => p === null ? "1" : "0").join("");
       if (DB) await request(playerUrl(key), "PUT", { name, card: JSON.stringify(card), marks });
-      me = { key, name, card, marks, dirty: false, sentBingo: false };
+      me = { key, name, card, marks, dirty: false, sentBingo: false, unlocked: locked };
       lastSave = Date.now();
       remember();
       render();
@@ -486,9 +513,11 @@ const PROMPTS = [
     }
   });
 
+  $("name").addEventListener("input", () => { $("lock").hidden = true; $("password").value = ""; say(""); });
+
   $("resume").addEventListener("click", () => {
     me = { key: pending.key, name: pending.name, card: JSON.parse(pending.card), marks: pending.marks,
-           dirty: false, sentBingo: !!pending.bingoAt };
+           dirty: false, sentBingo: !!pending.bingoAt, unlocked: needsPassword(pending.name) };
     pending = null;
     remember();
     render();
