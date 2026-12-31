@@ -432,8 +432,14 @@ const PROMPTS = [
     const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("nye-bingo:" + text.trim().toLowerCase()));
     return [...new Uint8Array(bytes)].map(b => b.toString(16).padStart(2, "0")).join("") === SPECIAL_PASSWORD;
   }
-  // Phones that joined as a special person before there was a password have to enter it once
-  if (me && needsPassword(me.name) && !me.unlocked) { me = null; remember(); }
+  // Special cards lock again every time the page opens
+  let lockedCard = null;
+  if (me && needsPassword(me.name)) {
+    lockedCard = me;
+    me = null;
+    $("name").value = lockedCard.name;
+    $("lock").hidden = false;
+  }
 
   // Prompts people added on the bingo page. If the database doesn't allow it, play with the usual list.
   async function suggestions() {
@@ -492,6 +498,7 @@ const PROMPTS = [
       const existing = DB ? await request(playerUrl(key), "GET") : null;
       if (existing) {
         pending = { key, ...existing };
+        if (locked) return openPending();  // the password already proves who it is
         $("taken-text").textContent = existing.name + " is already playing. Is that you?";
         render();
         return;
@@ -500,7 +507,7 @@ const PROMPTS = [
       if (!card) return;
       const marks = card.map(p => p === null ? "1" : "0").join("");
       if (DB) await request(playerUrl(key), "PUT", { name, card: JSON.stringify(card), marks });
-      me = { key, name, card, marks, dirty: false, sentBingo: false, unlocked: locked };
+      me = { key, name, card, marks, dirty: false, sentBingo: false };
       lastSave = Date.now();
       remember();
       render();
@@ -515,13 +522,20 @@ const PROMPTS = [
 
   $("name").addEventListener("input", () => { $("lock").hidden = true; $("password").value = ""; say(""); });
 
-  $("resume").addEventListener("click", () => {
+  function openPending() {
     me = { key: pending.key, name: pending.name, card: JSON.parse(pending.card), marks: pending.marks,
-           dirty: false, sentBingo: !!pending.bingoAt, unlocked: needsPassword(pending.name) };
-    pending = null;
+           dirty: false, sentBingo: !!pending.bingoAt };
+    // keep any squares this phone hadn't finished saving
+    if (lockedCard && lockedCard.key === me.key && lockedCard.dirty && lockedCard.card.join() === me.card.join()) {
+      me.marks = lockedCard.marks;
+      me.dirty = true;
+    }
+    pending = lockedCard = null;
     remember();
     render();
-  });
+    save();
+  }
+  $("resume").addEventListener("click", openPending);
   $("rename").addEventListener("click", () => { pending = null; render(); $("name").select(); });
   $("leave").addEventListener("click", () => {
     if (me.dirty && DB) return say("Your last tap is still saving. Try again in a moment.");
