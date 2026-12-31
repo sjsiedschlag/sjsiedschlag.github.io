@@ -91,6 +91,55 @@
   @media (max-width: 600px) { #stars i:nth-child(n+26) { display: none; } }  /* fewer on phones */
   @media (prefers-reduced-motion: reduce) { #stars i { animation: none; } }
   @media print { #stars { display: none; } }
+
+  /* BINGO */
+  #tab-bingo [hidden] { display: none !important; }
+  #tab-bingo button, #tab-bingo input { font: inherit; color: inherit; }
+  #tab-bingo :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .bingo-note { padding: 8px 12px; border: 1px dashed currentColor; border-radius: 8px; font-size: 14px; }
+  .bingo-form { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+  .bingo-form input { flex: 1 1 180px; max-width: 320px; min-width: 0; padding: 10px 12px; font-size: 16px;
+                      background: var(--background); border: 1px solid currentColor; border-radius: 8px; }
+  #tab-bingo .bingo-button { padding: 10px 16px; cursor: pointer; border-radius: 8px; font-weight: 600;
+                  background: var(--accent); color: var(--background); border: 1px solid var(--accent); }
+  #tab-bingo .bingo-button.quiet { background: transparent; color: inherit; border-color: currentColor; font-weight: 400; }
+  .bingo-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 40px; align-items: start; }
+  .bingo-layout h2 { margin: 0 0 12px; }
+  .bingo-status { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline;
+                  gap: 4px 16px; margin: 0 0 12px; }
+  .bingo-status strong { font-family: var(--heading); font-size: 20px; }
+  .bingo-status button { padding: 4px 0; background: none; border: 0; cursor: pointer;
+                         font-size: 14px; text-decoration: underline; }
+  .bingo-card { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 6px; }
+  #tab-bingo .bingo-card button { display: flex; align-items: center; justify-content: center; text-align: center;
+                 min-width: 0; min-height: 104px; padding: 6px; cursor: pointer; border-radius: 8px;
+                 font-size: 14px; line-height: 1.25; overflow-wrap: anywhere; hyphens: auto;
+                 touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+                 background: var(--background);
+                 border: 1px solid color-mix(in srgb, currentColor 45%, transparent); }
+  #tab-bingo .bingo-card button[aria-pressed="true"] { font-weight: 600; border: 2px solid var(--accent);
+                 background: color-mix(in srgb, var(--accent) 30%, var(--background)); }
+  #tab-bingo .bingo-card button.win { background: var(--accent); color: var(--background); }
+  #tab-bingo .bingo-card button[aria-disabled="true"] { cursor: default; }
+  .bingo-board { list-style: none; margin: 0; padding: 0; }
+  .bingo-board li { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 0 8px; align-items: center;
+                    padding: 10px 8px; border-bottom: 1px solid color-mix(in srgb, currentColor 20%, transparent); }
+  .bingo-board li.me { background: color-mix(in srgb, var(--accent) 15%, var(--background)); }
+  .bingo-board .name { font-weight: 600; overflow-wrap: anywhere; line-height: 1.3; }
+  .bingo-board .away { font-size: 14px; }
+  .bingo-board li.won .away { color: var(--accent); font-weight: 700; }
+  .bingo-mini { display: grid; grid-template-columns: repeat(5, 7px); gap: 2px; }
+  .bingo-mini i { height: 7px; border-radius: 1px; background: color-mix(in srgb, currentColor 18%, transparent); }
+  .bingo-mini i.on { background: var(--accent); }
+  .bingo-burst { position: fixed; left: 50%; top: 40%; z-index: 5; pointer-events: none;
+                 background: light-dark(#dba520, #f7d774);
+                 clip-path: polygon(50% 0, 59% 41%, 100% 50%, 59% 59%, 50% 100%, 41% 59%, 0 50%, 41% 41%); }
+  @media (max-width: 800px) { .bingo-layout { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 600px) {
+    nav { gap: 16px; }
+    .bingo-card { gap: 4px; margin: 0 -12px; }
+    #tab-bingo .bingo-card button { min-height: 72px; padding: 3px; font-size: 11.5px; line-height: 1.2; border-radius: 6px; }
+  }
 </style>
 <script>
   // Use the visitor's saved choice, if they made one
@@ -107,6 +156,7 @@
   <nav>
     <a href="#home">home</a>
     <a href="#publications">publications</a>
+    <a href="#bingo">bingo</a>
   </nav>
 
   <!-- HOME TAB -->
@@ -153,6 +203,43 @@
     </div>
   </main>
 
+  <!-- BINGO TAB (prompts and settings are in the BINGO script at the bottom) -->
+  <main id="tab-bingo" hidden>
+    <h1>nye 2027 bingo</h1>
+    <p id="bingo-demo" class="bingo-note" hidden>Practice mode: the shared leaderboard isn't connected yet, so only you show up on it.</p>
+    <div class="bingo-layout">
+      <section>
+        <form id="bingo-join" hidden>
+          <label for="bingo-name">Enter your name to get your card</label>
+          <div class="bingo-form">
+            <input id="bingo-name" maxlength="20" autocomplete="given-name" required>
+            <button class="bingo-button" type="submit">get my card</button>
+          </div>
+        </form>
+        <div id="bingo-taken" hidden>
+          <p id="bingo-taken-text"></p>
+          <div class="bingo-form">
+            <button id="bingo-resume" class="bingo-button" type="button">that's me, open my card</button>
+            <button id="bingo-rename" class="bingo-button quiet" type="button">use a different name</button>
+          </div>
+        </div>
+        <p id="bingo-message" role="status" hidden></p>
+        <div id="bingo-play" hidden>
+          <div class="bingo-status">
+            <strong id="bingo-away" role="status"></strong>
+            <button id="bingo-leave" type="button"></button>
+          </div>
+          <div id="bingo-card" class="bingo-card" lang="en"></div>
+        </div>
+      </section>
+      <section>
+        <h2>leaderboard</h2>
+        <p id="bingo-board-note"></p>
+        <ol id="bingo-board" class="bingo-board"></ol>
+      </section>
+    </div>
+  </main>
+
 <script>
   // Sparkly stars: change the number for more or fewer
   const STAR_COUNT = 60;
@@ -177,10 +264,11 @@
     try { localStorage.setItem("theme", next); } catch (e) {}
   });
 
-  // Tabs: show the one named in the address (#home or #publications)
+  // Tabs: show the one named in the address (#home, #publications or #bingo)
   function showTab() {
-    const name = location.hash === "#publications" ? "publications" : "home";
-    for (const tab of ["home", "publications"]) {
+    const tabs = ["home", "publications", "bingo"];
+    const name = tabs.includes(location.hash.slice(1)) ? location.hash.slice(1) : "home";
+    for (const tab of tabs) {
       document.getElementById("tab-" + tab).hidden = tab !== name;
       const link = document.querySelector('nav a[href="#' + tab + '"]');
       if (tab === name) link.setAttribute("aria-current", "page");
@@ -190,6 +278,333 @@
   }
   window.addEventListener("hashchange", showTab);
   showTab();
+</script>
+
+<!-- BINGO -->
+<script>
+{
+  // 1. Paste your Firebase database address between the quotes
+  const DATABASE_URL = "https://nyebingo-default-rtdb.firebaseio.com/";
+
+  // 2. Your prompts, one per line, each in quotes with a comma after it.
+  //    You need at least 24 (25 with no free space). With more, each card gets a random mix.
+  const PROMPTS = [
+    "prompt 1",
+    "prompt 2",
+    "prompt 3",
+    "prompt 4",
+    "prompt 5",
+    "prompt 6",
+    "prompt 7",
+    "prompt 8",
+    "prompt 9",
+    "prompt 10",
+    "prompt 11",
+    "prompt 12",
+    "prompt 13",
+    "prompt 14",
+    "prompt 15",
+    "prompt 16",
+    "prompt 17",
+    "prompt 18",
+    "prompt 19",
+    "prompt 20",
+    "prompt 21",
+    "prompt 22",
+    "prompt 23",
+    "prompt 24",
+  ];
+
+  // 3. The middle square, already checked off. Use "" for no free space.
+  const FREE_SPACE = "free space";
+
+  // 4. Change this (letters, numbers and dashes) to clear the leaderboard and give everyone a new card
+  const GAME = "nye2027";
+
+  // ---- no need to change anything below ----
+  const $ = id => document.getElementById("bingo-" + id);
+  const DB = DATABASE_URL.trim().replace(/\/+$/, "");
+  const PLAYERS = DB + "/games/" + GAME + "/players";
+  const SAVED = "bingo-" + GAME;
+
+  const LINES = [];
+  for (let i = 0; i < 5; i++) {
+    LINES.push([0, 1, 2, 3, 4].map(n => i * 5 + n));  // row
+    LINES.push([0, 1, 2, 3, 4].map(n => n * 5 + i));  // column
+  }
+  LINES.push([0, 6, 12, 18, 24], [4, 8, 12, 16, 20]);
+
+  let me = null;         // { key, name, card, marks, dirty, sentBingo }
+  let players = {};      // everyone, from the database
+  let pending = null;    // the existing player when a name is taken
+  let stream = null, started = false, saving = false, retry = 0, lastSave = 0;
+
+  try { me = JSON.parse(localStorage.getItem(SAVED)); } catch (e) {}
+
+  const remember = () => {
+    try {
+      if (me) localStorage.setItem(SAVED, JSON.stringify(me));
+      else localStorage.removeItem(SAVED);
+    } catch (e) {}
+  };
+  // How many squares short of bingo (0 = bingo)
+  const toGo = marks => Math.min(...LINES.map(line => line.filter(i => marks[i] !== "1").length));
+  const nameKey = name => encodeURIComponent(name.toLowerCase()).replace(/\./g, "%2E").replace(/%/g, "_");
+  const playerUrl = key => PLAYERS + "/" + encodeURIComponent(key) + ".json";
+
+  async function request(url, method, body) {
+    const res = await fetch(url, { method, body: body && JSON.stringify(body), signal: AbortSignal.timeout(15000) });
+    if (!res.ok) throw new Error("database said " + res.status);
+    return res.json();
+  }
+
+  function say(text) {
+    $("message").textContent = text;
+    $("message").hidden = !text;
+  }
+
+  function newCard() {
+    const deck = PROMPTS.map(p => p.trim()).filter(Boolean);
+    const needed = FREE_SPACE ? 24 : 25;
+    if (deck.length < needed) {
+      say("This game needs " + needed + " prompts and only has " + deck.length + " so far.");
+      return null;
+    }
+    for (let i = deck.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [deck[i], deck[j]] = [deck[j], deck[i]];
+    }
+    const card = deck.slice(0, needed);
+    if (FREE_SPACE) card.splice(12, 0, null);  // null = free space
+    return card;
+  }
+
+  // ---- joining ----
+  $("join").addEventListener("submit", async event => {
+    event.preventDefault();
+    const name = $("name").value.trim().replace(/\s+/g, " ");
+    if (!name) return;
+    const button = $("join").querySelector("button");
+    button.disabled = true;
+    say("");
+    try {
+      const key = nameKey(name);
+      const existing = DB ? await request(playerUrl(key), "GET") : null;
+      if (existing) {
+        pending = { key, ...existing };
+        $("taken-text").textContent = existing.name + " is already playing. Is that you?";
+        render();
+        return;
+      }
+      const card = newCard();
+      if (!card) return;
+      const marks = card.map(p => p === null ? "1" : "0").join("");
+      if (DB) await request(playerUrl(key), "PUT", { name, card: JSON.stringify(card), marks });
+      me = { key, name, card, marks, dirty: false, sentBingo: false };
+      lastSave = Date.now();
+      remember();
+      render();
+    } catch (e) {
+      say("Couldn't get your card. Check your connection and try again.");
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  $("resume").addEventListener("click", () => {
+    me = { key: pending.key, name: pending.name, card: JSON.parse(pending.card), marks: pending.marks,
+           dirty: false, sentBingo: !!pending.bingoAt };
+    pending = null;
+    remember();
+    render();
+  });
+  $("rename").addEventListener("click", () => { pending = null; render(); $("name").select(); });
+  $("leave").addEventListener("click", () => {
+    if (me.dirty && DB) return say("Your last tap is still saving. Try again in a moment.");
+    me = null;
+    $("name").value = "";
+    say("");
+    remember();
+    render();
+  });
+
+  // ---- playing ----
+  const squares = Array.from({ length: 25 }, (_, i) => {
+    const square = document.createElement("button");
+    square.type = "button";
+    square.addEventListener("click", () => {
+      if (me.card[i] === null) return;
+      const had = toGo(me.marks) === 0;
+      me.marks = me.marks.slice(0, i) + (me.marks[i] === "1" ? "0" : "1") + me.marks.slice(i + 1);
+      me.dirty = true;
+      remember();
+      render();
+      if (!had && toGo(me.marks) === 0) celebrate();
+      save();
+    });
+    $("card").append(square);
+    return square;
+  });
+
+  // Send my squares to the database, and keep trying if the connection drops
+  async function save() {
+    if (!DB || !me || !me.dirty || saving) return;
+    saving = true;
+    clearTimeout(retry);
+    const player = me, marks = me.marks, bingo = toGo(marks) === 0;
+    const change = { marks };
+    if (bingo && !player.sentBingo) change.bingoAt = { ".sv": "timestamp" };
+    if (!bingo) change.bingoAt = null;
+    try {
+      await request(playerUrl(player.key), "PATCH", change);
+      player.sentBingo = bingo;
+      player.dirty = player.marks !== marks;
+      lastSave = Date.now();
+      say("");
+      remember();
+    } catch (e) {
+      say("Not saved to the leaderboard yet. Still trying, so keep playing.");
+    }
+    saving = false;
+    if (me && me.dirty) retry = setTimeout(save, navigator.onLine && $("message").hidden ? 0 : 4000);
+  }
+
+  function celebrate() {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    for (let i = 0; i < 36; i++) {
+      const star = document.createElement("div");
+      star.className = "bingo-burst";
+      star.style.width = star.style.height = 14 + Math.random() * 30 + "px";
+      document.body.append(star);
+      const angle = Math.random() * Math.PI * 2, far = 120 + Math.random() * 360;
+      star.animate([
+        { transform: "translate(-50%, -50%) scale(0.2)", opacity: 1 },
+        { transform: `translate(${Math.cos(angle) * far}px, ${Math.sin(angle) * far}px) rotate(180deg)`, opacity: 0 },
+      ], { duration: 1100 + Math.random() * 900, easing: "cubic-bezier(0.1, 0.7, 0.3, 1)" }).onfinish = () => star.remove();
+    }
+  }
+
+  // ---- leaderboard ----
+  function connect() {
+    if (!DB) return;
+    if (stream) stream.close();
+    const source = stream = new EventSource(PLAYERS + ".json");
+    const update = event => {
+      if (source !== stream) return;
+      const { path, data } = JSON.parse(event.data);
+      const keys = path.split("/").filter(Boolean);
+      if (event.type === "put" && !keys.length) {
+        players = data || {};
+        syncMe();
+      } else {
+        const changes = event.type === "put" ? { [keys.pop()]: data } : data;
+        let spot = players;
+        for (const key of keys) spot = spot[key] ??= {};
+        for (const [key, value] of Object.entries(changes)) {
+          if (value === null) delete spot[key];
+          else spot[key] = value;
+        }
+        if (me && data === null && path === "/" + me.key) syncMe();
+      }
+      $("board-note").dataset.state = "live";
+      render();
+    };
+    source.addEventListener("put", update);
+    source.addEventListener("patch", update);
+    source.onerror = () => {
+      if (source !== stream) return;
+      $("board-note").dataset.state = "offline";
+      render();
+      if (source.readyState === EventSource.CLOSED) setTimeout(() => source === stream && connect(), 5000);
+    };
+  }
+
+  // On connecting, catch up with squares I checked on another device
+  function syncMe() {
+    if (!me || saving || Date.now() - lastSave < 3000) return;
+    const mine = players[me.key];
+    if (mine && me.dirty) return;
+    if (!mine) { me = null; say("Your card was removed from this game. Enter your name for a new one."); }
+    else { me.card = JSON.parse(mine.card); me.marks = mine.marks; me.sentBingo = !!mine.bingoAt; }
+    remember();
+  }
+
+  function render() {
+    $("join").hidden = !!(me || pending);
+    $("taken").hidden = !pending;
+    $("play").hidden = !me;
+    if (me) {
+      const left = toGo(me.marks);
+      const status = left === 0 ? "BINGO!" : left + " away from bingo";
+      if ($("away").textContent !== status) $("away").textContent = status;
+      $("leave").textContent = "not " + me.name + "?";
+      const winning = new Set(LINES.filter(line => line.every(i => me.marks[i] === "1")).flat());
+      squares.forEach((square, i) => {
+        square.textContent = (me.card[i] ?? FREE_SPACE).replace(/\//g, "/\u200b");  // lets lines break after a slash
+        square.setAttribute("aria-pressed", me.marks[i] === "1");
+        square.classList.toggle("win", winning.has(i));
+        if (me.card[i] === null) square.setAttribute("aria-disabled", "true");
+        else square.removeAttribute("aria-disabled");
+      });
+    }
+
+    const everyone = { ...players };
+    if (me) everyone[me.key] = { ...everyone[me.key], name: me.name, marks: me.marks };
+    const rows = Object.entries(everyone)
+      .filter(([, p]) => p && p.name && p.marks)
+      .map(([key, p]) => ({ key, ...p, left: toGo(p.marks), count: p.marks.split("1").length - 1 }))
+      // bingos first (earliest wins), then fewest squares to go, then most squares checked
+      .sort((a, b) => a.left - b.left ||
+        (a.left === 0 ? (a.bingoAt || Infinity) - (b.bingoAt || Infinity) || 0 : 0) ||
+        b.count - a.count || a.name.localeCompare(b.name));
+    $("board").replaceChildren(...rows.map((p, i) => {
+      const row = document.createElement("li");
+      row.classList.toggle("me", !!me && p.key === me.key);
+      row.classList.toggle("won", p.left === 0);
+      const rank = document.createElement("span");
+      rank.textContent = i + 1;
+      const who = document.createElement("div");
+      const name = document.createElement("div");
+      name.className = "name";
+      name.textContent = p.name;
+      const away = document.createElement("div");
+      away.className = "away";
+      const time = p.bingoAt && new Date(p.bingoAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+      away.textContent = p.left ? p.left + " away" : "BINGO!" + (time ? " " + time : "");
+      who.append(name, away);
+      const mini = document.createElement("div");
+      mini.className = "bingo-mini";
+      mini.setAttribute("aria-hidden", "true");
+      for (const mark of p.marks) {
+        const dot = document.createElement("i");
+        if (mark === "1") dot.className = "on";
+        mini.append(dot);
+      }
+      row.append(rank, who, mini);
+      return row;
+    }));
+    const state = $("board-note").dataset.state;
+    $("board-note").textContent = DB && state === "offline" ? "Reconnecting to the leaderboard…"
+      : DB && !state ? "Loading…" : rows.length ? "" : "Nobody's playing yet. Be the first!";
+    $("board-note").hidden = !$("board-note").textContent;
+  }
+
+  // Only connect once someone opens the bingo tab
+  function start() {
+    if (started || location.hash !== "#bingo") return;
+    started = true;
+    $("demo").hidden = !!DB;
+    render();
+    connect();
+    save();
+  }
+  addEventListener("hashchange", start);
+  addEventListener("online", () => { if (started) { connect(); save(); } });
+  document.addEventListener("visibilitychange", () => {
+    if (started && !document.hidden) { connect(); save(); }  // phones drop the connection while asleep
+  });
+  start();
+}
 </script>
 </body>
 </html>
