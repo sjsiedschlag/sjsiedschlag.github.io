@@ -319,10 +319,40 @@ const PROMPTS = [
   "someone says they need protein",
   "Charlie’s wallet",
   "cigarette trick",
+  "poppers",
   "k",
-  "blow",
   "shroom"
 ];
+
+  // 2b. These people get cards from SPECIAL_PROMPTS instead (capital letters don't matter).
+  //     This list also needs at least 24 (25 with no free space).
+  const SPECIAL_NAMES = ["crog", "esjay"];
+  const SPECIAL_PROMPTS = [
+    "special prompt 1",
+    "special prompt 2",
+    "special prompt 3",
+    "special prompt 4",
+    "special prompt 5",
+    "special prompt 6",
+    "special prompt 7",
+    "special prompt 8",
+    "special prompt 9",
+    "special prompt 10",
+    "special prompt 11",
+    "special prompt 12",
+    "special prompt 13",
+    "special prompt 14",
+    "special prompt 15",
+    "special prompt 16",
+    "special prompt 17",
+    "special prompt 18",
+    "special prompt 19",
+    "special prompt 20",
+    "special prompt 21",
+    "special prompt 22",
+    "special prompt 23",
+    "special prompt 24",
+  ];
 
   // 3. The middle square, already checked off. Use "" for no free space.
   const FREE_SPACE = "free space";
@@ -372,11 +402,12 @@ const PROMPTS = [
     $("message").hidden = !text;
   }
 
-  function newCard() {
-    const deck = PROMPTS.map(p => p.trim()).filter(Boolean);
+  function newCard(name) {
+    const special = SPECIAL_NAMES.some(n => n.trim().toLowerCase() === name.toLowerCase());
+    const deck = (special ? SPECIAL_PROMPTS : PROMPTS).map(p => p.trim()).filter(Boolean);
     const needed = FREE_SPACE ? 24 : 25;
     if (deck.length < needed) {
-      say("This game needs " + needed + " prompts and only has " + deck.length + " so far.");
+      say((special ? "Your special list" : "This game") + " needs " + needed + " prompts and only has " + deck.length + " so far.");
       return null;
     }
     for (let i = deck.length - 1; i > 0; i--) {
@@ -405,7 +436,7 @@ const PROMPTS = [
         render();
         return;
       }
-      const card = newCard();
+      const card = newCard(name);
       if (!card) return;
       const marks = card.map(p => p === null ? "1" : "0").join("");
       if (DB) await request(playerUrl(key), "PUT", { name, card: JSON.stringify(card), marks });
@@ -414,7 +445,9 @@ const PROMPTS = [
       remember();
       render();
     } catch (e) {
-      say("Couldn't get your card. Check your connection and try again.");
+      say(/40[13]$/.test(e.message) ? "The database is blocking the game. Its rules need to be published in Firebase."
+        : /404$/.test(e.message) ? "The database wasn't found. Check the DATABASE_URL."
+        : "Couldn't get your card. Check your connection and try again.");
     } finally {
       button.disabled = false;
     }
