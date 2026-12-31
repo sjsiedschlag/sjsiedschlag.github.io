@@ -94,7 +94,7 @@
 
   /* BINGO */
   #tab-bingo [hidden] { display: none !important; }
-  #tab-bingo button, #tab-bingo input { font: inherit; color: inherit; }
+  #tab-bingo :is(button, input) { font: inherit; color: inherit; }
   #tab-bingo :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
   .bingo-note { padding: 8px 12px; border: 1px dashed currentColor; border-radius: 8px; font-size: 14px; }
   .bingo-form { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
@@ -104,6 +104,8 @@
                   background: var(--accent); color: var(--background); border: 1px solid var(--accent); }
   #tab-bingo .bingo-button.quiet { background: transparent; color: inherit; border-color: currentColor; font-weight: 400; }
   .bingo-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 40px; align-items: start; }
+  .bingo-layout { grid-template-rows: auto 1fr; }
+  .bingo-side { grid-column: 2; grid-row: 1 / span 2; }
   .bingo-layout h2 { margin: 0 0 12px; }
   .bingo-status { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline;
                   gap: 4px 16px; margin: 0 0 12px; }
@@ -134,7 +136,11 @@
   .bingo-burst { position: fixed; left: 50%; top: 40%; z-index: 5; pointer-events: none;
                  background: light-dark(#dba520, #f7d774);
                  clip-path: polygon(50% 0, 59% 41%, 100% 50%, 59% 59%, 50% 100%, 41% 59%, 0 50%, 41% 41%); }
-  @media (max-width: 800px) { .bingo-layout { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 800px) {
+    .bingo-layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+    .bingo-side { grid-column: auto; grid-row: auto; }
+    .bingo-layout:has(#bingo-join:not([hidden])) .bingo-side { order: 1; }  /* before joining, the prompt box comes first */
+  }
   @media (max-width: 600px) {
     nav { gap: 16px; }
     .bingo-card { gap: 4px; margin: 0 -12px; }
@@ -163,7 +169,6 @@
   <main id="tab-home">
     <h1>sj</h1>
     <p>hi craig</p>
-    
   </main>
 
   <!-- PUBLICATIONS TAB -->
@@ -208,7 +213,7 @@
     <h1>nye 2027 bingo</h1>
     <p id="bingo-demo" class="bingo-note" hidden>Practice mode: the shared leaderboard isn't connected yet, so only you show up on it.</p>
     <div class="bingo-layout">
-      <section>
+      <section class="bingo-main">
         <form id="bingo-join" hidden>
           <label for="bingo-name">Enter your name to get your card</label>
           <div class="bingo-form">
@@ -232,11 +237,20 @@
           <div id="bingo-card" class="bingo-card" lang="en"></div>
         </div>
       </section>
-      <section>
+      <section class="bingo-side">
         <h2>leaderboard</h2>
         <p id="bingo-board-note"></p>
         <ol id="bingo-board" class="bingo-board"></ol>
       </section>
+      <form id="bingo-suggest">
+        <h2>add a prompt</h2>
+        <label for="bingo-suggest-text">Got an idea for a square? It can show up on any card made after you add it.</label>
+        <div class="bingo-form">
+          <input id="bingo-suggest-text" maxlength="60" autocomplete="off" required>
+          <button class="bingo-button" type="submit">add prompt</button>
+        </div>
+        <p id="bingo-suggest-note" role="status"></p>
+      </form>
     </div>
   </main>
 
@@ -367,6 +381,7 @@ const PROMPTS = [
   const DB = DATABASE_URL.trim().replace(/\/+$/, "");
   const PLAYERS = DB + "/games/" + GAME + "/players";
   const SAVED = "bingo-" + GAME;
+  const SUGGESTED = DB + "/prompts";  // prompts people add on the bingo page (kept when GAME changes)
 
   const LINES = [];
   for (let i = 0; i < 5; i++) {
@@ -404,9 +419,25 @@ const PROMPTS = [
     $("message").hidden = !text;
   }
 
-  function newCard(name) {
-    const special = SPECIAL_NAMES.some(n => n.trim().toLowerCase() === name.toLowerCase());
-    const deck = (special ? SPECIAL_PROMPTS : PROMPTS).map(p => p.trim()).filter(Boolean);
+  const isSpecial = name => SPECIAL_NAMES.some(n => n.trim().toLowerCase() === name.toLowerCase());
+
+  // Prompts people added on the bingo page. If the database doesn't allow it, play with the usual list.
+  async function suggestions() {
+    if (!DB) return [];
+    try { return Object.values(await request(SUGGESTED + ".json", "GET") || {}); }
+    catch (e) { if (/40[13]$/.test(e.message)) return []; throw e; }
+  }
+
+  // Trim, and drop blanks and repeats
+  function tidy(prompts) {
+    const seen = new Map();
+    for (const p of prompts.map(p => p.trim())) if (p && !seen.has(p.toLowerCase())) seen.set(p.toLowerCase(), p);
+    return [...seen.values()];
+  }
+
+  function newCard(name, extra) {
+    const special = isSpecial(name);
+    const deck = tidy(special ? SPECIAL_PROMPTS : [...PROMPTS, ...extra]);
     const needed = FREE_SPACE ? 24 : 25;
     if (deck.length < needed) {
       say((special ? "Your special list" : "This game") + " needs " + needed + " prompts and only has " + deck.length + " so far.");
@@ -438,7 +469,7 @@ const PROMPTS = [
         render();
         return;
       }
-      const card = newCard(name);
+      const card = newCard(name, isSpecial(name) ? [] : await suggestions());
       if (!card) return;
       const marks = card.map(p => p === null ? "1" : "0").join("");
       if (DB) await request(playerUrl(key), "PUT", { name, card: JSON.stringify(card), marks });
@@ -470,6 +501,30 @@ const PROMPTS = [
     say("");
     remember();
     render();
+  });
+
+  // ---- adding a prompt ----
+  $("suggest").addEventListener("submit", async event => {
+    event.preventDefault();
+    const text = $("suggest-text").value.trim().replace(/\s+/g, " ");
+    if (!text) return;
+    const note = $("suggest-note"), button = $("suggest").querySelector("button");
+    if (!DB) return note.textContent = "The database isn't connected yet, so prompts can't be added.";
+    button.disabled = true;
+    note.textContent = "";
+    try {
+      const url = SUGGESTED + "/" + encodeURIComponent(nameKey(text)) + ".json";
+      const taken = PROMPTS.some(p => p.trim().toLowerCase() === text.toLowerCase()) || await request(url, "GET");
+      if (!taken) await request(url, "PUT", text);
+      note.textContent = taken ? "That one's already in the mix. Got another?" : "Added “" + text + "”. Got another?";
+      $("suggest-text").value = "";
+      $("suggest-text").focus();
+    } catch (e) {
+      note.textContent = /40[13]$/.test(e.message) ? "The database is blocking new prompts. Its rules need to be updated in Firebase."
+        : "Couldn't add that. Check your connection and try again.";
+    } finally {
+      button.disabled = false;
+    }
   });
 
   // ---- playing ----
